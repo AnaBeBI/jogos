@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌸 Cobrinha da Betinha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fde8ee;
+      --pink: #d4547a;
+      --pink-dark: #b83a60;
+      --pink-light: #f9b8cb;
+      --pink-pale: #fff0f5;
+      --yellow: #ffcc66;
+      --text: #4a2535;
+      --muted: #b07090;
+      --surface: rgba(255,248,250,0.92);
+      --border: #f0c4d0;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 28px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Flores de fundo */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg opacity='0.15'%3E%3Cellipse cx='60' cy='38' rx='10' ry='18' fill='%23e75480'/%3E%3Cellipse cx='60' cy='38' rx='10' ry='18' fill='%23e75480' transform='rotate(60 60 60)'/%3E%3Cellipse cx='60' cy='38' rx='10' ry='18' fill='%23e75480' transform='rotate(120 60 60)'/%3E%3Cellipse cx='60' cy='38' rx='10' ry='18' fill='%23e75480' transform='rotate(180 60 60)'/%3E%3Cellipse cx='60' cy='38' rx='10' ry='18' fill='%23e75480' transform='rotate(240 60 60)'/%3E%3Cellipse cx='60' cy='38' rx='10' ry='18' fill='%23e75480' transform='rotate(300 60 60)'/%3E%3Ccircle cx='60' cy='60' r='10' fill='%23ffb347'/%3E%3C/g%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg opacity='0.12'%3E%3Cellipse cx='40' cy='22' rx='7' ry='14' fill='%23ff80ab'/%3E%3Cellipse cx='40' cy='22' rx='7' ry='14' fill='%23ff80ab' transform='rotate(72 40 40)'/%3E%3Cellipse cx='40' cy='22' rx='7' ry='14' fill='%23ff80ab' transform='rotate(144 40 40)'/%3E%3Cellipse cx='40' cy='22' rx='7' ry='14' fill='%23ff80ab' transform='rotate(216 40 40)'/%3E%3Cellipse cx='40' cy='22' rx='7' ry='14' fill='%23ff80ab' transform='rotate(288 40 40)'/%3E%3Ccircle cx='40' cy='40' r='7' fill='%23ffe066'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 200px 200px, 120px 120px;
+      background-position: 0 0, 60px 60px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative; z-index: 1;
+    }
+
+    header h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: 2rem;
+      color: var(--pink);
+      text-shadow: 1px 2px 0 #f0a0b8;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    /* Score bar */
+    .score-bar {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      margin-bottom: 14px;
+      position: relative; z-index: 1;
+    }
+
+    .score-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      padding: 6px 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(212,84,122,0.1);
+    }
+
+    .score-box .label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .score-box .value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--pink);
+      line-height: 1.2;
+    }
+
+    /* Canvas wrapper */
+    .game-wrap {
+      position: relative;
+      z-index: 1;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid var(--pink-light);
+      box-shadow: 0 8px 32px rgba(212,84,122,0.18), 0 0 0 6px rgba(212,84,122,0.07);
+    }
+
+    canvas {
+      display: block;
+      background: var(--pink-pale);
+    }
+
+    /* Overlay (start / game over) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(253, 232, 238, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 10;
+      border-radius: 17px;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .overlay-emoji { font-size: 3.5rem; }
+
+    .overlay h2 {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.6rem;
+      color: var(--pink);
+      text-shadow: 1px 2px 0 #f0a0b8;
+    }
+
+    .overlay p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .overlay .final-score {
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .btn-play {
+      margin-top: 6px;
+      padding: 12px 36px;
+      background: var(--pink);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      box-shadow: 0 4px 12px rgba(212,84,122,0.3);
+    }
+
+    .btn-play:hover { background: var(--pink-dark); transform: translateY(-2px); }
+    .btn-play:active { transform: translateY(0); }
+
+    /* Controls (mobile) */
+    .controls {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 52px);
+      gap: 6px;
+      position: relative; z-index: 1;
+    }
+
+    .dpad-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.1s, transform 0.08s;
+      box-shadow: 0 2px 6px rgba(212,84,122,0.1);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dpad-btn:active { background: var(--pink-light); transform: scale(0.93); }
+    .dpad-up    { grid-column: 2; grid-row: 1; }
+    .dpad-left  { grid-column: 1; grid-row: 2; }
+    .dpad-down  { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      position: relative; z-index: 1;
+    }
+
+    /* Speed selector */
+    .speed-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+      position: relative; z-index: 1;
+    }
+
+    .speed-btn {
+      padding: 5px 16px;
+      border-radius: 50px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .speed-btn.active,
+    .speed-btn:hover {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌸 Cobrinha da Betinha</h1>
+  <p>Come as frutinhas e não bata nas paredes!</p>
+</header>
+
+<!-- Score -->
+<div class="score-bar">
+  <div class="score-box">
+    <div class="label">Pontos</div>
+    <div class="value" id="score">0</div>
+  </div>
+  <div class="score-box">
+    <div class="label">Recorde</div>
+    <div class="value" id="best">0</div>
+  </div>
+</div>
+
+<!-- Speed -->
+<div class="speed-row">
+  <button class="speed-btn active" data-speed="150">🐢 Lenta</button>
+  <button class="speed-btn" data-speed="100">🐇 Normal</button>
+  <button class="speed-btn" data-speed="65">⚡ Rápida</button>
+</div>
+
+<!-- Canvas -->
+<div class="game-wrap" style="margin-top:14px;">
+  <canvas id="gameCanvas" width="360" height="360"></canvas>
+
+  <div class="overlay" id="overlay">
+    <div class="overlay-emoji" id="overlay-emoji">🌸</div>
+    <h2 id="overlay-title">Cobrinha da Betinha</h2>
+    <p id="overlay-sub">Use as setas ou o d-pad para jogar!</p>
+    <div class="final-score" id="overlay-score" style="display:none;"></div>
+    <button class="btn-play" id="btn-play">▶ Começar</button>
+  </div>
+</div>
+
+<!-- D-pad mobile -->
+<div class="controls">
+  <button class="dpad-btn dpad-up"    id="dUp">⬆️</button>
+  <button class="dpad-btn dpad-left"  id="dLeft">⬅️</button>
+  <button class="dpad-btn dpad-down"  id="dDown">⬇️</button>
+  <button class="dpad-btn dpad-right" id="dRight">➡️</button>
+</div>
+
+<p class="hint">Teclado: ← ↑ → ↓ &nbsp;|&nbsp; Celular: botões acima</p>
+
+<script>
+  const canvas = document.getElementById('gameCanvas');
+  const ctx    = canvas.getContext('2d');
+
+  const COLS = 18, ROWS = 18;
+  const CELL = canvas.width / COLS; // 20px
+
+  // Colors
+  const C = {
+    bg:       '#fff0f5',
+    gridLine: 'rgba(240,196,208,0.35)',
+    snakeHead:'#d4547a',
+    snakeBody:'#e8829e',
+    snakeBorder:'#b83a60',
+    food:     '🍓',
+    foodBg:   '#ffcc66',
+  };
+
+  let snake, dir, nextDir, food, score, best, gameLoop, speed, running;
+
+  best  = parseInt(localStorage.getItem('betinha_best') || '0');
+  speed = 150;
+  document.getElementById('best').textContent = best;
+
+  // Speed buttons
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      speed = parseInt(btn.dataset.speed);
+      if (running) { clearInterval(gameLoop); gameLoop = setInterval(tick, speed); }
+    });
+  });
+
+  function initGame() {
+    snake   = [{x:8, y:9}, {x:7, y:9}, {x:6, y:9}];
+    dir     = {x:1, y:0};
+    nextDir = {x:1, y:0};
+    score   = 0;
+    running = true;
+    document.getElementById('score').textContent = 0;
+    placeFood();
+    clearInterval(gameLoop);
+    gameLoop = setInterval(tick, speed);
+  }
+
+  function placeFood() {
+    let pos;
+    do {
+      pos = { x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS) };
+    } while (snake.some(s => s.x===pos.x && s.y===pos.y));
+    food = pos;
+  }
+
+  function tick() {
+    dir = {...nextDir};
+
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+    // Wall collision
+    if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+      return endGame();
+    }
+    // Self collision
+    if (snake.some(s => s.x===head.x && s.y===head.y)) {
+      return endGame();
+    }
+
+    snake.unshift(head);
+
+    if (head.x === food.x && head.y === food.y) {
+      score++;
+      document.getElementById('score').textContent = score;
+      if (score > best) {
+        best = score;
+        localStorage.setItem('betinha_best', best);
+        document.getElementById('best').textContent = best;
+      }
+      placeFood();
+      // Speed up slightly every 5 pts
+      if (score % 5 === 0 && speed > 60) {
+        speed = Math.max(60, speed - 8);
+        clearInterval(gameLoop);
+        gameLoop = setInterval(tick, speed);
+      }
+    } else {
+      snake.pop();
+    }
+
+    draw();
+  }
+
+  function draw() {
+    // Background
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Grid
+    ctx.strokeStyle = C.gridLine;
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i <= COLS; i++) {
+      ctx.beginPath(); ctx.moveTo(i*CELL, 0); ctx.lineTo(i*CELL, canvas.height); ctx.stroke();
+    }
+    for (let j = 0; j <= ROWS; j++) {
+      ctx.beginPath(); ctx.moveTo(0, j*CELL); ctx.lineTo(canvas.width, j*CELL); ctx.stroke();
+    }
+
+    // Food — watermelon emoji
+    ctx.font = `${CELL*0.85}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🍉', food.x*CELL + CELL/2, food.y*CELL + CELL/2);
+
+    // Snake — cada segmento é um coração
+    snake.forEach((seg, i) => {
+      const cx = seg.x * CELL + CELL/2;
+      const cy = seg.y * CELL + CELL/2;
+      const s  = CELL * 0.44; // tamanho do coração
+
+      ctx.fillStyle   = i === 0 ? C.snakeHead : C.snakeBody;
+      ctx.strokeStyle = C.snakeBorder;
+      ctx.lineWidth   = 1.2;
+
+      drawHeart(ctx, cx, cy, s);
+      ctx.fill();
+      ctx.stroke();
+
+      // Olhinhos na cabeça
+      if (i === 0) {
+        ctx.fillStyle = '#fff';
+        const eyeSize = CELL * 0.12;
+        let e1, e2;
+        if (dir.x === 1)       { e1={x:cx+s*0.35,y:cy-s*0.25}; e2={x:cx+s*0.35,y:cy+s*0.25}; }
+        else if (dir.x === -1) { e1={x:cx-s*0.35,y:cy-s*0.25}; e2={x:cx-s*0.35,y:cy+s*0.25}; }
+        else if (dir.y === -1) { e1={x:cx-s*0.25,y:cy-s*0.3};  e2={x:cx+s*0.25,y:cy-s*0.3};  }
+        else                   { e1={x:cx-s*0.25,y:cy+s*0.5};  e2={x:cx+s*0.25,y:cy+s*0.5};  }
+        ctx.beginPath(); ctx.arc(e1.x, e1.y, eyeSize, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(e2.x, e2.y, eyeSize, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#4a2535';
+        ctx.beginPath(); ctx.arc(e1.x, e1.y, eyeSize*0.5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(e2.x, e2.y, eyeSize*0.5, 0, Math.PI*2); ctx.fill();
+      }
+    });
+  }
+
+  function drawHeart(ctx, cx, cy, size) {
+    // Coração centralizado em (cx, cy) com tamanho `size`
+    const s = size;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + s * 0.6);
+    ctx.bezierCurveTo(cx - s * 1.1, cy,       cx - s * 1.1, cy - s * 0.8, cx, cy - s * 0.2);
+    ctx.bezierCurveTo(cx + s * 1.1, cy - s * 0.8, cx + s * 1.1, cy,       cx, cy + s * 0.6);
+    ctx.closePath();
+  }
+
+  function endGame() {
+    clearInterval(gameLoop);
+    running = false;
+
+    const overlay = document.getElementById('overlay');
+    overlay.classList.remove('hidden');
+    document.getElementById('overlay-emoji').textContent = score >= 10 ? '🏆' : '😢';
+    document.getElementById('overlay-title').textContent = score >= 10 ? 'Uau, mandou bem!' : 'Que pena!';
+    document.getElementById('overlay-sub').textContent = score >= 10 ? 'Você é incrível, Betinha!' : 'Não desiste não!';
+    const fs = document.getElementById('overlay-score');
+    fs.style.display = 'block';
+    fs.textContent = `Pontuação: ${score} ponto${score!==1?'s':''}`;
+    document.getElementById('btn-play').textContent = '▶ Jogar de novo';
+  }
+
+  // Start button
+  document.getElementById('btn-play').addEventListener('click', () => {
+    document.getElementById('overlay').classList.add('hidden');
+    initGame();
+    draw();
+  });
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    const map = {
+      ArrowUp:    {x:0,y:-1}, ArrowDown:  {x:0,y:1},
+      ArrowLeft:  {x:-1,y:0}, ArrowRight: {x:1,y:0},
+    };
+    if (map[e.key]) {
+      e.preventDefault();
+      const d = map[e.key];
+      if (d.x !== -dir.x || d.y !== -dir.y) nextDir = d;
+    }
+  });
+
+  // D-pad
+  const dpad = {
+    dUp:    {x:0,y:-1}, dDown:  {x:0,y:1},
+    dLeft:  {x:-1,y:0}, dRight: {x:1,y:0},
+  };
+  Object.entries(dpad).forEach(([id, d]) => {
+    const btn = document.getElementById(id);
+    const go = () => { if (d.x !== -dir.x || d.y !== -dir.y) nextDir = d; };
+    btn.addEventListener('touchstart', e => { e.preventDefault(); go(); }, {passive:false});
+    btn.addEventListener('mousedown',  go);
+  });
+
+  // Swipe support
+  let touchStartX, touchStartY;
+  canvas.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, {passive:true});
+  canvas.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      const d = dx > 0 ? {x:1,y:0} : {x:-1,y:0};
+      if (d.x !== -dir.x) nextDir = d;
+    } else {
+      const d = dy > 0 ? {x:0,y:1} : {x:0,y:-1};
+      if (d.y !== -dir.y) nextDir = d;
+    }
+  }, {passive:true});
+
+  // Initial draw
+  draw();
+</script>
+</body>
+</html>
